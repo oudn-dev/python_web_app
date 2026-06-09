@@ -1,0 +1,308 @@
+body {
+    margin: 0;
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh; /* Ensure body takes full viewport height */
+    transition: background-color 0.5s, color 0.5s;
+}
+
+/* Dark Theme (Default) */
+body.theme-dark {
+    background-color: #000;
+    color: #f0f0f0;
+}
+
+/* Light Theme */
+body.theme-light {
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+/* Liquid Glass Theme */
+body.theme-liquid-glass {
+    color: #f0f0f0;
+}
+
+/* Liquid Glass Backgrounds */
+body.liquid-glass-bg-blue {
+    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+}
+
+body.liquid-glass-bg-purple {
+    background: linear-gradient(135deg, #8e2de2 0%, #4a00e0 100%);
+}
+
+body.liquid-glass-bg-green {
+    background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+}
+
+body.liquid-glass-bg-warm {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+}
+
+#clock-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#clock {
+    font-size: 10vw;
+    font-weight: bold;
+    white-space: nowrap;
+    display: flex; /* Use flexbox for internal alignment */
+    justify-content: center;
+    align-items: center;
+    /* Glassmorphism effect */
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px); /* Safari support */
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 20px 40px;
+}
+
+#clock-reflection {
+    font-size: 10vw;
+    font-weight: bold;
+    white-space: nowrap;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform: scaleY(-1); /* Flip vertically */
+    margin-top: -1vw; /* Adjust to bring reflection closer to the original */
+    opacity: 0.2;
+    /* Glassmorphism effect for reflection */
+    background: rgba(255, 255, 255, 0.05); /* More subtle for reflection */
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px); /* Safari support */
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
+    padding: 20px 40px;
+}
+
+/* Theme-specific text colors */
+body.theme-dark #clock,
+body.theme-dark #clock-reflection {
+    color: #f0f0f0;
+}
+
+body.theme-light #clock,
+body.theme-light #clock-reflection {
+    color: #333;
+}
+
+body.theme-liquid-glass #clock,
+body.theme-liquid-glass #clock-reflection {
+    color: #f0f0f0; /* Light text for liquid glass */
+}
+
+#clock span,
+#clock-reflection span {
+    display: inline-block;
+    transition: transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
+    will-change: transform, opacity; /* Optimize for animation */
+}
+
+/* Default (Scale/Fade) Animation */
+#clock span.updating,
+#clock-reflection span.updating {
+    transform: scale(0.9);
+    opacity: 0;
+}
+
+/* Fade Animation */
+#clock.fade-animation span.updating,
+#clock-reflection.fade-animation span.updating {
+    transform: translateY(0);
+    opacity: 0;
+}
+
+/* Slide Up Animation */
+#clock.slide-up-animation span.updating,
+#clock-reflection.slide-up-animation span.updating {
+    transform: translateY(-100%); /* Slide up out of view */
+    opacity: 0;
+}
+
+/* Slide Down Animation */
+#clock.slide-down-animation span.updating,
+#clock-reflection.slide-down-animation span.updating {
+    transform: translateY(100%); /* Slide down out of view */
+    opacity: 0;
+}
+
+/* Flip Animation */
+#clock.flip-animation span.updating,
+#clock-reflection.flip-animation span.updating {
+    transform: rotateX(90deg) scale(0.8);
+    opacity: 0;
+}
+
+/* --- Menu Styles --- */
+#menu-button {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 2em;
+    cursor: pointer;
+    z-index: 1001;
+    /* Theme-specific color */
+    color: var(--text-color);
+    transition: color 0.3s;
+}
+
+#menu-button:hover {
+    opacity: 0.7;
+}
+
+#menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent overlay */
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+#menu-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+#menu-container {
+    position: fixed;
+    top: 0;
+    left: -300px; /* Start off-screen */
+    width: min(250px, 80vw); /* Adjust width to be responsive */
+    height: 100%;
+    padding: 20px; /* Fixed padding */
+    box-sizing: border-box;
+    z-index: 1002;
+    transition: left 0.3s ease-out;
+    overflow-y: auto; /* Add scrollbar if content overflows vertically */
+    /* Theme-specific colors */
+    background-color: var(--menu-bg-color);
+    color: var(--menu-text-color);
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
+}
+
+#menu-container.open {
+    left: 0; /* Slide in */
+}
+
+.menu-item-group {
+    margin-bottom: 20px;
+}
+
+.menu-item {
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    border-radius: 5px;
+}
+
+.menu-item:hover {
+    background-color: var(--menu-item-hover-bg);
+    color: var(--menu-item-hover-text);
+}
+
+/* Theme variables */
+body.theme-dark {
+    --text-color: #f0f0f0;
+    --menu-bg-color: #222;
+    --menu-text-color: #f0f0f0;
+    --menu-heading-color: #aaa;
+    --menu-border-color: #444;
+    --menu-item-hover-bg: #444;
+    --menu-item-hover-text: #fff;
+}
+
+body.theme-light {
+    --text-color: #333;
+    --menu-bg-color: #eee;
+    --menu-text-color: #333;
+    --menu-heading-color: #666;
+    --menu-border-color: #bbb;
+    --menu-item-hover-bg: #ccc;
+    --menu-item-hover-text: #000;
+}
+
+body.theme-liquid-glass {
+    --text-color: #f0f0f0;
+    --menu-bg-color: rgba(255, 255, 255, 0.1);
+    --menu-text-color: #f0f0f0;
+    --menu-heading-color: #ccc;
+    --menu-border-color: rgba(255, 255, 255, 0.2);
+    --menu-item-hover-bg: rgba(255, 255, 255, 0.2);
+    --menu-item-hover-text: #fff;
+}
+
+/* Custom Scrollbar for Webkit browsers */
+#menu-container::-webkit-scrollbar {
+    width: 8px; /* Width of the scrollbar */
+}
+
+#menu-container::-webkit-scrollbar-track {
+    background: var(--menu-bg-color); /* Track color, matches menu background */
+    border-radius: 10px;
+}
+
+#menu-container::-webkit-scrollbar-thumb {
+    background: var(--menu-heading-color); /* Thumb color, subtle */
+    border-radius: 10px;
+    border: 2px solid var(--menu-bg-color); /* Padding around thumb */
+}
+
+#menu-container::-webkit-scrollbar-thumb:hover {
+    background: var(--menu-text-color); /* Thumb color on hover */
+}
+
+/* Collapsible Menu Styles */
+.collapsible-header {
+    padding: 10px 15px;
+    cursor: pointer;
+    background-color: var(--menu-bg-color);
+    color: var(--menu-text-color);
+    border-bottom: 1px solid var(--menu-border-color);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 5px;
+    transition: background-color 0.2s;
+}
+
+.collapsible-header:hover {
+    background-color: var(--menu-item-hover-bg);
+}
+
+.collapsible-header .arrow {
+    transition: transform 0.3s ease;
+}
+
+.collapsible-header .arrow.open {
+    transform: rotate(90deg);
+}
+
+.collapsible-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    padding-left: 15px; /* Indent content */
+}
+
+.collapsible-content .menu-item {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clock</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+    <div id="menu-button">&#9776;</div> <!-- ハンバーガーアイコン -->
+    <div id="menu-overlay"></div> <!-- メニュー外クリックで閉じるためのオーバーレイ -->
+    <div id="menu-container">
+        <div class="menu-item-group">
+            <div class="collapsible-header">Animation <span class="arrow">&#9660;</span></div>
+            <div class="collapsible-content">
+                <div class="menu-item" data-action="set_animation" data-value="default">Default</div>
+                <div class="menu-item" data-action="set_animation" data-value="fade">Fade</div>
+                <div class="menu-item" data-action="set_animation" data-value="slide-up">Slide Up</div>
+                <div class="menu-item" data-action="set_animation" data-value="slide-down">Slide Down</div>
+                <div class="menu-item" data-action="set_animation" data-value="flip">Flip</div>
+            </div>
+        </div>
+        <div class="menu-item-group">
+            <div class="collapsible-header">Theme <span class="arrow">&#9660;</span></div>
+            <div class="collapsible-content">
+                <div class="menu-item" data-action="set_theme" data-value="dark">Dark Theme</div>
+                <div class="menu-item" data-action="set_theme" data-value="light">Light Theme</div>
+                <div class="menu-item" data-action="set_theme" data-value="liquid-glass">Liquid Glass</div>
+            </div>
+        </div>
+        <div class="menu-item-group liquid-glass-background-options">
+            <div class="collapsible-header">Liquid Glass Background <span class="arrow">&#9660;</span></div>
+            <div class="collapsible-content">
+                <div class="menu-item" data-action="set_liquid_glass_background" data-value="green">Green Gradient</div>
+                <div class="menu-item" data-action="set_liquid_glass_background" data-value="blue">Blue Gradient</div>
+                <div class="menu-item" data-action="set_liquid_glass_background" data-value="purple">Purple Gradient</div>
+                <div class="menu-item" data-action="set_liquid_glass_background" data-value="warm">Warm Gradient</div>
+            </div>
+        </div>
+        <div class="menu-item-group">
+            <div class="menu-item" data-action="exit_app">Exit</div>
+        </div>
+    </div>
+
+    <div id="clock-container">
+        <div id="clock">
+            <span id="hours"></span><span class="separator">:</span><span id="minutes"></span><span class="separator">:</span><span id="seconds"></span>
+            <span id="day-container"> (<span id="day"></span>)</span>
+        </div>
+        <div id="clock-reflection">
+            <span id="hours-reflection"></span><span class="separator-reflection">:</span><span id="minutes-reflection"></span><span class="separator-reflection">:</span><span id="seconds-reflection"></span>
+            <span id="day-container-reflection"> (<span id="day-reflection"></span>)</span>
+        </div>
+    </div>
+
+    <script>
+        const clockContainer = document.getElementById('clock');
+        const hoursElem = document.getElementById('hours');
+        const minutesElem = document.getElementById('minutes');
+        const secondsElem = document.getElementById('seconds');
+        const dayElem = document.getElementById('day');
+
+        const hoursReflectionElem = document.getElementById('hours-reflection');
+        const minutesReflectionElem = document.getElementById('minutes-reflection');
+        const secondsReflectionElem = document.getElementById('seconds-reflection');
+        const dayReflectionElem = document.getElementById('day-reflection');
+
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+
+        function updatePart(element, newValue) {
+            const currentValue = element.textContent;
+            if (currentValue !== newValue) {
+                element.classList.add('updating');
+                setTimeout(() => {
+                    element.textContent = newValue;
+                    element.classList.remove('updating');
+                }, 200); // Must match CSS transition duration
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            const day = days[now.getDay()];
+
+            updatePart(hoursElem, hours);
+            updatePart(minutesElem, minutes);
+            updatePart(secondsElem, seconds);
+            updatePart(dayElem, day);
+
+            updatePart(hoursReflectionElem, hours);
+            updatePart(minutesReflectionElem, minutes);
+            updatePart(secondsReflectionElem, seconds);
+            updatePart(dayReflectionElem, day);
+        }
+
+        // --- Pythonからの連携関数 ---
+        function changeAnimation(name) {
+            clockContainer.classList.remove('fade-animation', 'slide-up-animation', 'slide-down-animation', 'flip-animation');
+            if (name !== 'default') {
+                clockContainer.classList.add(`${name}-animation`);
+            }
+        }
+
+        function changeTheme(name) {
+            // Remove all theme classes and liquid glass background classes first
+            document.body.classList.remove('theme-dark', 'theme-light', 'theme-liquid-glass', 'liquid-glass-bg-blue', 'liquid-glass-bg-purple', 'liquid-glass-bg-green', 'liquid-glass-bg-warm');
+            document.body.classList.add(`theme-${name}`);
+
+            const liquidGlassOptionsGroup = document.querySelector('.liquid-glass-background-options');
+            if (name === 'liquid-glass') {
+                document.body.classList.add('liquid-glass-bg-green'); // Default liquid glass background
+                liquidGlassOptionsGroup.style.display = 'block'; // Show liquid glass background options
+            } else {
+                liquidGlassOptionsGroup.style.display = 'none'; // Hide liquid glass background options
+            }
+        }
+
+        function setLiquidGlassBackground(color) {
+            // Remove existing liquid glass background classes
+            document.body.classList.remove('liquid-glass-bg-blue', 'liquid-glass-bg-purple', 'liquid-glass-bg-green', 'liquid-glass-bg-warm');
+            // Add the new background class
+            document.body.classList.add(`liquid-glass-bg-${color}`);
+        }
+
+        // --- メニュー関連のJavaScript ---
+        const menuButton = document.getElementById('menu-button');
+        const menuContainer = document.getElementById('menu-container');
+        const menuOverlay = document.getElementById('menu-overlay');
+        const liquidGlassOptionsGroup = document.querySelector('.liquid-glass-background-options');
+
+        function openMenu() {
+            menuContainer.classList.add('open');
+            menuOverlay.classList.add('open');
+        }
+
+        function closeMenu() {
+            menuContainer.classList.remove('open');
+            menuOverlay.classList.remove('open');
+        }
+
+        menuButton.addEventListener('click', openMenu);
+        menuOverlay.addEventListener('click', closeMenu);
+
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', (event) => {
+                const action = event.target.dataset.action;
+                const value = event.target.dataset.value;
+
+                if (action === 'set_animation') {
+                    changeAnimation(value);
+                } else if (action === 'set_theme') {
+                    changeTheme(value);
+                } else if (action === 'set_liquid_glass_background') { // New action for liquid glass background
+                    setLiquidGlassBackground(value);
+                } else if (action === 'exit_app') {
+                    // Pythonのexit_app関数を呼び出す
+                    if (window.pywebview && window.pywebview.api && window.pywebview.api.exit_app) {
+                        window.pywebview.api.exit_app();
+                    } else {
+                        console.error("pywebview.api.exit_app is not available.");
+                    }
+                }
+                closeMenu(); // メニュー項目クリックで閉じる
+            });
+        });
+
+        // --- 折りたたみメニュー関連のJavaScript ---
+        document.querySelectorAll('.collapsible-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling; // collapsible-content
+                const arrow = header.querySelector('.arrow');
+
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null; // Collapse
+                    arrow.classList.remove('open');
+                } else {
+                    content.style.maxHeight = content.scrollHeight + "px"; // Expand
+                    arrow.classList.add('open');
+                }
+            });
+        });
+
+        // --- 初期化処理 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // 時計の初期表示
+            const now = new Date();
+            hoursElem.textContent = now.getHours().toString().padStart(2, '0');
+            minutesElem.textContent = now.getMinutes().toString().padStart(2, '0');
+            secondsElem.textContent = now.getSeconds().toString().padStart(2, '0');
+            dayElem.textContent = days[now.getDay()];
+
+            hoursReflectionElem.textContent = now.getHours().toString().padStart(2, '0');
+            minutesReflectionElem.textContent = now.getMinutes().toString().padStart(2, '0');
+            secondsReflectionElem.textContent = now.getSeconds().toString().padStart(2, '0');
+            dayReflectionElem.textContent = days[now.getDay()];
+
+            // 時計の更新を開始
+            setInterval(updateClock, 1000);
+
+            // 初期状態で折りたたみメニューを閉じる
+            document.querySelectorAll('.collapsible-content').forEach(content => {
+                content.style.maxHeight = null;
+            });
+            document.querySelectorAll('.collapsible-header .arrow').forEach(arrow => {
+                arrow.classList.remove('open');
+            });
+
+            // Hide liquid glass background options initially
+            liquidGlassOptionsGroup.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
